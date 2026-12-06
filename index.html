@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="דפ״ר">
+<meta name="theme-color" content="#f4f1ea">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon.png">
+<title>דפ״ר · תרגול</title>
+<style>
+:root{--bg:#f4f1ea;--card:#fff;--ink:#1c1b19;--mut:#7a756b;--line:#e3ded2;--acc:#1f4fd8;--ok:#14803c;--bad:#c62828;--warn:#b26a00}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family:-apple-system,"SF Pro Text","Segoe UI",Arial,sans-serif}
+body{overscroll-behavior:none}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+.scr{display:none;height:100dvh;flex-direction:column}
+.scr.on{display:flex}
+.pad{padding:calc(env(safe-area-inset-top) + 14px) 16px 10px}
+h1{font-size:26px;margin:0 0 2px;font-weight:800}
+.sub{color:var(--mut);font-size:14px}
+.list{flex:1;overflow:auto;padding:6px 16px calc(env(safe-area-inset-bottom) + 20px);-webkit-overflow-scrolling:touch}
+.unit{display:flex;align-items:center;gap:12px;width:100%;text-align:right;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:13px 14px;margin-bottom:9px}
+.unit .no{width:34px;height:34px;border-radius:10px;background:#efeadf;display:flex;align-items:center;justify-content:center;font-weight:700;flex:none}
+.unit.sim .no{background:var(--ink);color:#fff}
+.unit .nm{font-weight:650;font-size:16px}
+.unit .mt{color:var(--mut);font-size:13px;margin-top:2px}
+.unit .sc{margin-inline-start:auto;font-weight:700;font-size:15px;color:var(--mut);white-space:nowrap}
+.unit .sc.done{color:var(--ok)}
+#off{font-size:13px;margin-top:8px;padding:8px 10px;border-radius:10px;background:#efeadf;color:var(--mut)}
+#off.ok{background:#e3f3e7;color:var(--ok);font-weight:600}
+/* run */
+.top{padding:calc(env(safe-area-inset-top) + 8px) 14px 8px;background:var(--card);border-bottom:1px solid var(--line)}
+.row{display:flex;align-items:center;gap:10px}
+.qno{font-weight:700;font-size:15px;white-space:nowrap}
+.secn{color:var(--mut);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tot{margin-inline-start:auto;font-variant-numeric:tabular-nums;font-weight:700;font-size:15px;color:var(--mut);white-space:nowrap}
+.tot.low{color:var(--bad)}
+.qt{display:flex;align-items:center;gap:10px;margin-top:6px}
+.qsec{font-variant-numeric:tabular-nums;font-weight:800;font-size:30px;min-width:74px;direction:ltr;text-align:right;line-height:1}
+.bar{flex:1;height:10px;background:#ece7db;border-radius:6px;overflow:hidden;direction:ltr}
+.bar i{display:block;height:100%;width:100%;background:var(--acc);border-radius:6px;transform-origin:left;will-change:transform}
+.qt.warn .qsec{color:var(--warn)} .qt.warn .bar i{background:var(--warn)}
+.qt.over .qsec{color:var(--bad)} .qt.over .bar i{background:var(--bad)}
+.over-l{font-size:12px;color:var(--bad);font-weight:700;display:none}
+.qt.over .over-l{display:block}
+.stage{flex:1;overflow:auto;background:#fff;-webkit-overflow-scrolling:touch}
+.stage img{display:block;width:100%;height:auto}
+.bot{background:var(--card);border-top:1px solid var(--line);padding:10px 12px calc(env(safe-area-inset-bottom) + 10px)}
+.opts{display:flex;gap:8px}
+.opt{flex:1;height:54px;border-radius:13px;border:1.5px solid var(--line);background:#faf8f3;font-size:22px;font-weight:700}
+.opt.sel{background:var(--acc);border-color:var(--acc);color:#fff}
+.next{width:100%;height:50px;border-radius:13px;background:var(--ink);color:#fff;font-weight:700;font-size:17px;margin-top:9px}
+.next.dim{background:#a9a498}
+.quit{font-size:13px;color:var(--mut);padding:4px 6px;white-space:nowrap}
+/* result */
+.big{font-size:54px;font-weight:800;line-height:1;direction:ltr;text-align:right}
+.big small{font-size:22px;color:var(--mut);font-weight:700}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.chip{background:var(--card);border:1px solid var(--line);border-radius:999px;padding:5px 10px;font-size:13px}
+.tabs{display:flex;gap:8px;margin-top:12px}
+.tab{flex:1;height:38px;border-radius:10px;border:1px solid var(--line);background:var(--card);font-size:14px;font-weight:600}
+.tab.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.ans{display:flex;align-items:center;gap:10px;width:100%;text-align:right;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:7px}
+.ans .mk{width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;flex:none;font-size:15px}
+.ans.ok .mk{background:var(--ok)} .ans.bad .mk{background:var(--bad)} .ans.none .mk{background:#a9a498}
+.ans .t1{font-weight:650;font-size:15px}
+.ans .t2{font-size:13px;color:var(--mut);margin-top:1px}
+.ans .tm{margin-inline-start:auto;font-size:13px;color:var(--mut);font-variant-numeric:tabular-nums;white-space:nowrap}
+.ans .tm.slow{color:var(--bad);font-weight:700}
+.btn2{height:46px;border-radius:12px;border:1px solid var(--line);background:var(--card);font-weight:650;font-size:15px;flex:1}
+.btn2.pri{background:var(--ink);color:#fff;border-color:var(--ink)}
+.rv-o{display:flex;gap:8px}
+.rv-o span{flex:1;height:50px;border-radius:13px;border:1.5px solid var(--line);background:#faf8f3;display:flex;align-items:center;justify-content:center;font-size:21px;font-weight:700}
+.rv-o span.c{background:var(--ok);border-color:var(--ok);color:#fff}
+.rv-o span.w{background:var(--bad);border-color:var(--bad);color:#fff}
+.rv-n{font-size:13px;color:var(--mut);margin-bottom:8px;text-align:center}
+</style>
+</head>
+<body>
+
+<section class="scr on" id="home">
+  <div class="pad">
+    <h1>דפ״ר · תרגול</h1>
+    <div class="sub">בוחרים יחידה, והטיימר מתחיל מיד</div>
+    <div id="off">בודק שמירה לעבודה בלי אינטרנט…</div>
+  </div>
+  <div class="list" id="units"></div>
+</section>
+
+<section class="scr" id="run">
+  <div class="top">
+    <div class="row">
+      <span class="qno" id="qno"></span><span class="secn" id="secn"></span>
+      <span class="tot" id="tot"></span>
+      <button class="quit" id="quit">יציאה</button>
+    </div>
+    <div class="qt" id="qt">
+      <div><div class="qsec" id="qsec"></div><div class="over-l">חריגה</div></div>
+      <div class="bar"><i id="bar"></i></div>
+    </div>
+  </div>
+  <div class="stage" id="stage"><img id="qimg" alt=""></div>
+  <div class="bot">
+    <div class="opts" id="opts"></div>
+    <button class="next" id="next"></button>
+  </div>
+</section>
+
+<section class="scr" id="res">
+  <div class="pad">
+    <div class="sub" id="rtitle"></div>
+    <div class="big" id="rbig"></div>
+    <div class="chips" id="rchips"></div>
+    <div class="tabs"><button class="tab on" id="tall">כל השאלות</button><button class="tab" id="twrong">רק טעויות</button></div>
+  </div>
+  <div class="list" id="rlist"></div>
+  <div class="bot"><div class="row"><button class="btn2" id="copy">העתקת תוצאות</button><button class="btn2 pri" id="back">לרשימת היחידות</button></div></div>
+</section>
+
+<section class="scr" id="rev">
+  <div class="top"><div class="row"><span class="qno" id="vno"></span><span class="secn" id="vsec"></span><button class="quit" id="vclose" style="margin-inline-start:auto;font-size:15px;color:var(--acc);font-weight:700">חזרה</button></div></div>
+  <div class="stage"><img id="vimg" alt=""></div>
+  <div class="bot"><div class="rv-n" id="vnote"></div><div class="rv-o" id="vopts"></div>
+    <div class="row" style="margin-top:9px"><button class="btn2" id="vprev">הקודמת</button><button class="btn2" id="vnext">הבאה</button></div></div>
+</section>
+
+<script>
+const U=[{"u":1,"name":"צורניות","min":14,"key":"גדבאדאבגאבדאאבגבדגדג","q":[[40,4,"צורניות",1.645],[40,4,"צורניות",1.645],[40,4,"צורניות",1.645],[40,4,"צורניות",1.645],[40,4,"צורניות",1.645],[40,4,"צורניות",1.645],[40,4,"צורניות",1.645],[40,4,"צורניות",1.645],[40,4,"צורניות",1.645],[40,4,"צורניות",1.645],[40,4,"צורניות",1.645],[40,4,"צורניות",1.645],[40,4,"צורניות",1.645],[40,4,"צורניות",1.645],[40,4,"צורניות",1.645],[40,4,"צורניות",1.645],[40,4,"צורניות",1.645],[40,4,"צורניות",1.645],[40,4,"צורניות",1.645],[40,4,"צורניות",1.645]]},{"u":2,"name":"סימולציה קצרה א","min":23,"key":"דבאדבאדגגגאאהגבהגדאבבאב","q":[[30,5,"אנלוגיות מילוליות",0.804],[30,5,"אנלוגיות מילוליות",0.804],[30,5,"אנלוגיות מילוליות",0.804],[30,5,"אנלוגיות מילוליות",0.804],[30,5,"אנלוגיות מילוליות",0.804],[30,5,"אנלוגיות מילוליות",0.804],[40,4,"צורניות",1.645],[40,4,"צורניות",1.645],[40,4,"צורניות",1.645],[40,4,"צורניות",1.645],[40,4,"צורניות",1.645],[75,5,"הבנת הוראות",0.9],[75,5,"הבנת הוראות",1.227],[75,5,"הבנת הוראות",0.974],[75,5,"הבנת הוראות",0.925],[75,5,"הבנת הוראות",1.09],[75,5,"הבנת הוראות",1.232],[90,4,"כמותי",0.819],[90,4,"כמותי",0.773],[90,4,"כמותי",0.764],[90,4,"כמותי",0.819],[90,4,"כמותי",0.768],[90,4,"כמותי",0.711]]},{"u":3,"name":"הבנת הוראות","min":18,"key":"אאדגאבגהבהדדבג","q":[[75,5,"הבנת הוראות",1.009],[75,5,"הבנת הוראות",1.009],[75,5,"הבנת הוראות",0.925],[75,5,"הבנת הוראות",1.451],[75,5,"הבנת הוראות",0.862],[75,5,"הבנת הוראות",0.862],[75,5,"הבנת הוראות",1.037],[75,5,"הבנת הוראות",0.958],[75,5,"הבנת הוראות",0.814],[75,5,"הבנת הוראות",1.117],[75,5,"הבנת הוראות",0.809],[75,5,"הבנת הוראות",1.027],[75,5,"הבנת הוראות",1.004],[75,5,"הבנת הוראות",0.814]]},{"u":4,"name":"אנלוגיות מילוליות","min":10,"key":"גבאאאדבהגדהבדגגדהבהא","q":[[30,5,"אנלוגיות מילוליות",0.804],[30,5,"אנלוגיות מילוליות",0.804],[30,5,"אנלוגיות מילוליות",0.804],[30,5,"אנלוגיות מילוליות",0.804],[30,5,"אנלוגיות מילוליות",0.804],[30,5,"אנלוגיות מילוליות",0.804],[30,5,"אנלוגיות מילוליות",0.804],[30,5,"אנלוגיות מילוליות",0.804],[30,5,"אנלוגיות מילוליות",0.804],[30,5,"אנלוגיות מילוליות",0.804],[30,5,"אנלוגיות מילוליות",0.804],[30,5,"אנלוגיות מילוליות",0.804],[30,5,"אנלוגיות מילוליות",0.804],[30,5,"אנלוגיות מילוליות",0.804],[30,5,"אנלוגיות מילוליות",0.804],[30,5,"אנלוגיות מילוליות",0.804],[30,5,"אנלוגיות מילוליות",0.804],[30,5,"אנלוגיות מילוליות",0.804],[30,5,"אנלוגיות מילוליות",0.804],[30,5,"אנלוגיות מילוליות",0.804]]},{"u":5,"name":"כמותי","min":18,"key":"גדדאבאבבגגאד","q":[[90,4,"כמותי",0.6],[90,4,"כמותי",0.711],[90,4,"כמותי",1.342],[90,4,"כמותי",0.877],[90,4,"כמותי",0.711],[90,4,"כמותי",0.819],[90,4,"כמותי",0.819],[90,4,"כמותי",0.706],[90,4,"כמותי",0.759],[90,4,"כמותי",0.653],[90,4,"כמותי",0.706],[90,4,"כמותי",0.653]]},{"u":6,"name":"מטריצות","min":14,"key":"גגאגאבדדדאדגבבאבגבדא","q":[[40,4,"מטריצות",1.645],[40,4,"מטריצות",1.645],[40,4,"מטריצות",1.645],[40,4,"מטריצות",1.645],[40,4,"מטריצות",1.645],[40,4,"מטריצות",1.645],[40,4,"מטריצות",1.645],[40,4,"מטריצות",1.645],[40,4,"מטריצות",1.645],[40,4,"מטריצות",1.645],[40,4,"מטריצות",1.645],[40,4,"מטריצות",1.645],[40,4,"מטריצות",1.645],[40,4,"מטריצות",1.645],[40,4,"מטריצות",1.645],[40,4,"מטריצות",1.645],[40,4,"מטריצות",1.645],[40,4,"מטריצות",1.645],[40,4,"מטריצות",1.645],[40,4,"מטריצות",1.645]]},{"u":7,"name":"צורניות","min":14,"key":"גדדגאדבאדבבגבאאגדאגב","q":[[40,4,"צורניות",1.645],[40,4,"צורניות",1.645],[40,4,"צורניות",1.645],[40,4,"צורניות",1.645],[40,4,"צורניות",1.645],[40,4,"צורניות",1.645],[40,4,"צורניות",1.645],[40,4,"צורניות",1.645],[40,4,"צורניות",1.645],[40,4,"צורניות",1.645],[40,4,"צורניות",1.645],[40,4,"צורניות",1.645],[40,4,"צורניות",1.645],[40,4,"צורניות",1.645],[40,4,"צורניות",1.645],[40,4,"צורניות",1.645],[40,4,"צורניות",1.645],[40,4,"צורניות",1.645],[40,4,"צורניות",1.645],[40,4,"צורניות",1.645]]},{"u":8,"name":"סימולציה קצרה ב","min":23,"key":"גגבדבדדבבגדאהבאאהאגגאאב","q":[[30,5,"אנלוגיות מילוליות",0.804],[30,5,"אנלוגיות מילוליות",0.804],[30,5,"אנלוגיות מילוליות",0.804],[30,5,"אנלוגיות מילוליות",0.804],[30,5,"אנלוגיות מילוליות",0.804],[30,5,"אנלוגיות מילוליות",0.804],[40,4,"צורניות",1.645],[40,4,"צורניות",1.645],[40,4,"צורניות",1.645],[40,4,"צורניות",1.645],[40,4,"צורניות",1.645],[75,5,"הבנת הוראות",0.953],[75,5,"הבנת הוראות",1.117],[75,5,"הבנת הוראות",0.862],[75,5,"הבנת הוראות",0.867],[75,5,"הבנת הוראות",0.925],[75,5,"הבנת הוראות",0.756],[90,4,"כמותי",1.28],[90,4,"כמותי",1.28],[90,4,"כמותי",0.706],[90,4,"כמותי",0.706],[90,4,"כמותי",0.706],[90,4,"כמותי",0.706]]},{"u":9,"name":"הבנת הוראות","min":18,"key":"אאבבגבדגדדאגהה","q":[[75,5,"הבנת הוראות",0.867],[75,5,"הבנת הוראות",0.953],[75,5,"הבנת הוראות",0.809],[75,5,"הבנת הוראות",0.809],[75,5,"הבנת הוראות",0.915],[75,5,"הבנת הוראות",0.809],[75,5,"הבנת הוראות",0.809],[75,5,"הבנת הוראות",1.186],[75,5,"הבנת הוראות",0.984],[75,5,"הבנת הוראות",0.989],[75,5,"הבנת הוראות",1.198],[75,5,"הבנת הוראות",0.925],[75,5,"הבנת הוראות",1.004],[75,5,"הבנת הוראות",0.809]]},{"u":10,"name":"כמותי","min":18,"key":"גבאדגדבאבדגא","q":[[90,4,"כמותי",0.653],[90,4,"כמותי",0.706],[90,4,"כמותי",0.764],[90,4,"כמותי",0.653],[90,4,"כמותי",0.653],[90,4,"כמותי",1.227],[90,4,"כמותי",0.653],[90,4,"כמותי",0.706],[90,4,"כמותי",1.28],[90,4,"כמותי",0.653],[90,4,"כמותי",0.759],[90,4,"כמותי",0.653]]},{"u":11,"name":"אנלוגיות מילוליות","min":10,"key":"בדהדהגבאאהבגאהאדדבגג","q":[[30,5,"אנלוגיות מילוליות",0.804],[30,5,"אנלוגיות מילוליות",0.804],[30,5,"אנלוגיות מילוליות",0.804],[30,5,"אנלוגיות מילוליות",0.804],[30,5,"אנלוגיות מילוליות",0.804],[30,5,"אנלוגיות מילוליות",0.804],[30,5,"אנלוגיות מילוליות",0.804],[30,5,"אנלוגיות מילוליות",0.804],[30,5,"אנלוגיות מילוליות",0.804],[30,5,"אנלוגיות מילוליות",0.804],[30,5,"אנלוגיות מילוליות",0.804],[30,5,"אנלוגיות מילוליות",0.804],[30,5,"אנלוגיות מילוליות",0.804],[30,5,"אנלוגיות מילוליות",0.804],[30,5,"אנלוגיות מילוליות",0.804],[30,5,"אנלוגיות מילוליות",0.804],[30,5,"אנלוגיות מילוליות",0.804],[30,5,"אנלוגיות מילוליות",0.804],[30,5,"אנלוגיות מילוליות",0.804],[30,5,"אנלוגיות מילוליות",0.804]]},{"u":12,"name":"סימולציה קצרה ג","min":23,"key":"אאדגבהבבגגבאהבבגדגאדאדא","q":[[30,5,"אנלוגיות מילוליות",0.804],[30,5,"אנלוגיות מילוליות",0.804],[30,5,"אנלוגיות מילוליות",0.804],[30,5,"אנלוגיות מילוליות",0.804],[30,5,"אנלוגיות מילוליות",0.804],[30,5,"אנלוגיות מילוליות",0.804],[40,4,"צורניות",1.645],[40,4,"צורניות",1.645],[40,4,"צורניות",1.645],[40,4,"צורניות",1.645],[40,4,"צורניות",1.645],[75,5,"הבנת הוראות",1.009],[75,5,"הבנת הוראות",0.809],[75,5,"הבנת הוראות",0.862],[75,5,"הבנת הוראות",0.706],[75,5,"הבנת הוראות",0.862],[75,5,"הבנת הוראות",0.756],[90,4,"כמותי",0.653],[90,4,"כמותי",0.706],[90,4,"כמותי",0.706],[90,4,"כמותי",0.706],[90,4,"כמותי",0.653],[90,4,"כמותי",0.706]]},{"u":13,"name":"צורניות","min":14,"key":"אדדאבגדאגגגאבאדבגדבב","q":[[40,4,"צורניות",1.645],[40,4,"צורניות",1.645],[40,4,"צורניות",1.645],[40,4,"צורניות",1.645],[40,4,"צורניות",1.645],[40,4,"צורניות",1.645],[40,4,"צורניות",1.645],[40,4,"צורניות",1.645],[40,4,"צורניות",1.645],[40,4,"צורניות",1.645],[40,4,"צורניות",1.645],[40,4,"צורניות",1.645],[40,4,"צורניות",1.645],[40,4,"צורניות",1.645],[40,4,"צורניות",1.645],[40,4,"צורניות",1.645],[40,4,"צורניות",1.645],[40,4,"צורניות",1.645],[40,4,"צורניות",1.645],[40,4,"צורניות",1.645]]},{"u":14,"name":"הבנת הוראות","min":18,"key":"באגבדדגהדגאהאב","q":[[75,5,"הבנת הוראות",0.862],[75,5,"הבנת הוראות",1.214],[75,5,"הבנת הוראות",0.867],[75,5,"הבנת הוראות",0.867],[75,5,"הבנת הוראות",0.756],[75,5,"הבנת הוראות",1.057],[75,5,"הבנת הוראות",0.915],[75,5,"הבנת הוראות",0.756],[75,5,"הבנת הוראות",1.115],[75,5,"הבנת הוראות",0.915],[75,5,"הבנת הוראות",0.814],[75,5,"הבנת הוראות",0.867],[75,5,"הבנת הוראות",1.001],[75,5,"הבנת הוראות",0.925]]},{"u":15,"name":"כמותי","min":18,"key":"בגאאגדאבדדגב","q":[[90,4,"כמותי",0.706],[90,4,"כמותי",1.28],[90,4,"כמותי",0.706],[90,5,"כמותי",1.28],[90,4,"כמותי",0.653],[90,4,"כמותי",0.706],[90,4,"כמותי",0.653],[90,4,"כמותי",0.759],[90,4,"כמותי",0.653],[90,4,"כמותי",0.759],[90,4,"כמותי",1.227],[90,4,"כמותי",0.706]]},{"u":16,"name":"סימולציה קצרה ד","min":23,"key":"גאדבהדדגבגגבאהבגאאאבדבא","q":[[30,5,"אנלוגיות מילוליות",0.804],[30,5,"אנלוגיות מילוליות",0.804],[30,5,"אנלוגיות מילוליות",0.804],[30,5,"אנלוגיות מילוליות",0.804],[30,5,"אנלוגיות מילוליות",0.804],[30,5,"אנלוגיות מילוליות",0.804],[40,4,"צורניות",1.645],[40,4,"צורניות",1.645],[40,4,"צורניות",1.645],[40,4,"צורניות",1.645],[40,4,"צורניות",1.645],[75,5,"הבנת הוראות",1.009],[75,5,"הבנת הוראות",1.009],[75,5,"הבנת הוראות",1.227],[75,5,"הבנת הוראות",1.09],[75,5,"הבנת הוראות",0.9],[75,5,"הבנת הוראות",1.451],[90,4,"כמותי",0.862],[90,4,"כמותי",0.653],[90,4,"כמותי",0.706],[90,4,"כמותי",0.653],[90,4,"כמותי",1.28],[90,4,"כמותי",0.706]]}];
+const L=['א','ב','ג','ד','ה'];
+const $=id=>document.getElementById(id);
+const pad=n=>String(n).padStart(2,'0');
+const img=(u,n)=>'q/u'+pad(u)+'q'+pad(n)+'.webp';
+const mmss=s=>{s=Math.max(0,Math.ceil(s));return Math.floor(s/60)+':'+pad(s%60)};
+const ls={get:(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},set:(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+let R=null,tick=null,shown=null,onlyWrong=false,revList=[],revPos=0;
+
+function show(id){document.querySelectorAll('.scr').forEach(s=>s.classList.toggle('on',s.id===id))}
+
+function home(){
+  const H=ls.get('dapar_hist',{});
+  $('units').innerHTML='';
+  U.forEach(x=>{
+    const h=(H[x.u]||[]).slice(-1)[0];
+    const b=document.createElement('button');
+    b.className='unit'+(x.name.includes('סימולציה')?' sim':'');
+    b.innerHTML='<span class="no">'+x.u+'</span><span><div class="nm">'+x.name+'</div><div class="mt">'+x.q.length+' שאלות · '+x.min+' דקות</div></span>'+
+      '<span class="sc'+(h?' done':'')+'">'+(h?h.score+'/'+x.q.length:'')+'</span>';
+    b.onclick=()=>{ if(h){ shown={u:x.u,...h}; result(); } else start(x.u); };
+    $('units').appendChild(b);
+  });
+  show('home');
+}
+
+function start(u){
+  const x=U.find(a=>a.u===u), now=Date.now();
+  R={u,start:now,i:0,qstart:now,ans:Array(x.q.length).fill(null),tm:Array(x.q.length).fill(0)};
+  ls.set('dapar_run',R); run();
+}
+function unit(){return U.find(a=>a.u===R.u)}
+
+function run(){
+  const x=unit(),q=x.q[R.i];
+  $('qno').textContent='שאלה '+(R.i+1)+'/'+x.q.length;
+  $('secn').textContent='· '+q[2];
+  $('qimg').src=img(x.u,R.i+1);
+  $('stage').scrollTop=0;
+  if(R.i+1<x.q.length){ new Image().src=img(x.u,R.i+2); }
+  $('opts').innerHTML='';
+  for(let k=0;k<q[1];k++){
+    const b=document.createElement('button');b.className='opt'+(R.ans[R.i]===k?' sel':'');b.textContent=L[k];
+    b.onclick=()=>{R.ans[R.i]=(R.ans[R.i]===k?null:k);ls.set('dapar_run',R);[...$('opts').children].forEach((c,j)=>c.classList.toggle('sel',R.ans[R.i]===j));nx()};
+    $('opts').appendChild(b);
+  }
+  nx(); show('run'); clearInterval(tick); tick=setInterval(paint,200); paint();
+}
+function nx(){
+  const last=R.i+1===unit().q.length, a=R.ans[R.i]!==null;
+  $('next').textContent=last?'סיום ובדיקה':(a?'לשאלה הבאה':'דילוג בלי תשובה');
+  $('next').classList.toggle('dim',!a);
+}
+function paint(){
+  if(!R)return;
+  const x=unit(),q=x.q[R.i],now=Date.now();
+  const left=x.min*60-(now-R.start)/1000;
+  $('tot').textContent='נשאר '+mmss(left);
+  $('tot').classList.toggle('low',left<120);
+  const ql=q[0]-(now-R.qstart)/1000;
+  $('qsec').textContent=ql>=0?mmss(ql):'+'+mmss(-ql);
+  $('bar').style.transform='scaleX('+Math.max(0,Math.min(1,ql/q[0]))+')';
+  $('qt').className='qt'+(ql<0?' over':(ql<=10?' warn':''));
+  if(left<=0) finish(true);
+}
+$('next').onclick=()=>{
+  const now=Date.now(); R.tm[R.i]=Math.round((now-R.qstart)/1000);
+  if(R.i+1>=unit().q.length){finish(false);return}
+  R.i++; R.qstart=now; ls.set('dapar_run',R); run();
+};
+$('quit').onclick=()=>{ if(confirm('לצאת מהיחידה? התשובות שסימנת לא יישמרו.')){clearInterval(tick);R=null;localStorage.removeItem('dapar_run');home()} };
+
+function finish(timeup){
+  clearInterval(tick);
+  const x=unit(),now=Date.now();
+  if(!R.tm[R.i]) R.tm[R.i]=Math.round((now-R.qstart)/1000);
+  const score=R.ans.reduce((s,a,i)=>s+(a!==null&&L[a]===x.key[i]?1:0),0);
+  const d=new Date();
+  const rec={date:d.getDate()+'.'+(d.getMonth()+1),score,ans:R.ans,tm:R.tm,used:Math.min(x.min*60,Math.round((now-R.start)/1000)),timeup,reached:R.i+1};
+  const H=ls.get('dapar_hist',{}); (H[x.u]=H[x.u]||[]).push(rec); ls.set('dapar_hist',H);
+  localStorage.removeItem('dapar_run'); shown={u:x.u,...rec}; R=null; onlyWrong=false; result();
+}
+
+function st(i){const x=U.find(a=>a.u===shown.u),a=shown.ans[i];return a===null?'none':(L[a]===x.key[i]?'ok':'bad')}
+function result(){
+  const x=U.find(a=>a.u===shown.u),n=x.q.length;
+  $('rtitle').textContent='יחידה '+x.u+' · '+x.name+' · '+shown.date+(shown.timeup?' · הזמן נגמר':'');
+  $('rbig').innerHTML=shown.score+'<small> / '+n+'</small>';
+  const secs={};x.q.forEach((q,i)=>{const s=secs[q[2]]=secs[q[2]]||[0,0];s[1]++;if(st(i)==='ok')s[0]++});
+  let c='<span class="chip">זמן: '+mmss(shown.used)+' מתוך '+x.min+':00</span>';
+  const no=shown.ans.filter(a=>a===null).length; if(no)c+='<span class="chip">בלי תשובה: '+no+'</span>';
+  if(Object.keys(secs).length>1)for(const k in secs)c+='<span class="chip">'+k+': '+secs[k][0]+'/'+secs[k][1]+'</span>';
+  $('rchips').innerHTML=c;
+  $('tall').classList.toggle('on',!onlyWrong);$('twrong').classList.toggle('on',onlyWrong);
+  $('rlist').innerHTML='';revList=[];
+  x.q.forEach((q,i)=>{
+    const s=st(i); if(onlyWrong&&s==='ok')return; revList.push(i);
+    const a=shown.ans[i],b=document.createElement('button');b.className='ans '+s;
+    const t=shown.tm[i]||0;
+    b.innerHTML='<span class="mk">'+(s==='ok'?'✓':s==='bad'?'✗':'–')+'</span><span><div class="t1">שאלה '+(i+1)+' · '+q[2]+'</div><div class="t2">'+
+      (s==='ok'?'ענית '+L[a]+' · נכון':s==='bad'?'ענית '+L[a]+' · התשובה הנכונה '+x.key[i]:'לא ענית · התשובה הנכונה '+x.key[i])+'</div></span>'+
+      '<span class="tm'+(t>q[0]?' slow':'')+'">'+(t?t+' מתוך '+q[0]+' שנ׳':'')+'</span>';
+    const pos=revList.length-1; b.onclick=()=>{revPos=pos;review()};
+    $('rlist').appendChild(b);
+  });
+  if(!revList.length)$('rlist').innerHTML='<div class="sub" style="padding:20px;text-align:center">אין טעויות ביחידה הזאת</div>';
+  show('res');
+}
+$('tall').onclick=()=>{onlyWrong=false;result()};
+$('twrong').onclick=()=>{onlyWrong=true;result()};
+$('back').onclick=home;
+$('copy').onclick=()=>{
+  const x=U.find(a=>a.u===shown.u);
+  let t='דפ"ר יחידה '+x.u+' ('+x.name+') '+shown.date+': '+shown.score+'/'+x.q.length+', זמן '+mmss(shown.used)+' מתוך '+x.min+':00.';
+  const w=[];x.q.forEach((q,i)=>{const s=st(i);if(s!=='ok')w.push((i+1)+' ('+q[2]+', '+(s==='bad'?'עניתי '+L[shown.ans[i]]:'לא עניתי')+', נכון '+x.key[i]+', '+(shown.tm[i]||0)+' שנ׳)')});
+  t+=w.length?' טעויות: '+w.join('; ')+'.':' בלי טעויות.';
+  const done=()=>{$('copy').textContent='הועתק ✓';setTimeout(()=>$('copy').textContent='העתקת תוצאות',1500)};
+  const fb=()=>{const a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();try{document.execCommand('copy')}catch(e){}a.remove();done()};
+  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(done,fb);else fb();
+};
+function review(){
+  const x=U.find(a=>a.u===shown.u),i=revList[revPos],q=x.q[i],a=shown.ans[i],s=st(i);
+  $('vno').textContent='שאלה '+(i+1)+' מתוך '+x.q.length;$('vsec').textContent='· '+q[2];
+  $('vimg').src=img(x.u,i+1);$('vimg').parentNode.scrollTop=0;
+  $('vnote').textContent=(s==='ok'?'ענית נכון':s==='bad'?'ענית '+L[a]+' · התשובה הנכונה '+x.key[i]:'לא ענית · התשובה הנכונה '+x.key[i])+' · ההסבר בקובץ התשובות, יחידה '+x.u;
+  $('vopts').innerHTML='';
+  for(let k=0;k<q[1];k++){const e=document.createElement('span');e.textContent=L[k];if(L[k]===x.key[i])e.className='c';else if(a===k)e.className='w';$('vopts').appendChild(e)}
+  $('vprev').style.visibility=revPos>0?'visible':'hidden';$('vnext').style.visibility=revPos<revList.length-1?'visible':'hidden';
+  show('rev');
+}
+$('vclose').onclick=()=>show('res');
+$('vprev').onclick=()=>{if(revPos>0){revPos--;review()}};
+$('vnext').onclick=()=>{if(revPos<revList.length-1){revPos++;review()}};
+
+// offline
+const FILES=['./','index.html','manifest.json','icon.png'];U.forEach(x=>x.q.forEach((q,i)=>FILES.push(img(x.u,i+1))));
+async function offline(){
+  const el=$('off');
+  if(!('caches' in window)||!('serviceWorker' in navigator)){el.textContent='הדפדפן הזה לא שומר לעבודה בלי אינטרנט';return}
+  try{
+    await navigator.serviceWorker.register('sw.js');
+    const c=await caches.open('dapar-v1');let n=0;
+    for(const f of FILES){
+      if(!(await c.match(f))){ try{const r=await fetch(f,{cache:'reload'});if(r.ok)await c.put(f,r)}catch(e){} }
+      if(await c.match(f))n++;
+      if(n%10===0)el.textContent='שומר לעבודה בלי אינטרנט… '+n+' מתוך '+FILES.length;
+    }
+    if(n===FILES.length){el.textContent='מוכן לעבודה בלי אינטרנט ✓';el.className='ok'}
+    else el.textContent='נשמרו '+n+' מתוך '+FILES.length+'. צריך אינטרנט כדי להשלים, ואז לפתוח שוב.';
+  }catch(e){el.textContent='השמירה לעבודה בלי אינטרנט נכשלה'}
+}
+R=ls.get('dapar_run',null);
+if(R&&U.find(a=>a.u===R.u)){ if(unit().min*60-(Date.now()-R.start)/1000>0)run(); else finish(true); } else {R=null;home()}
+offline();
+</script>
+</body>
+</html>
