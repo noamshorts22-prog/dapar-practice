@@ -270,11 +270,12 @@ async function offline(){
   try{
     await navigator.serviceWorker.register('sw.js');
     const c=await caches.open('dapar-v1');let n=0;
-    for(const f of FILES){
+    let k=0;
+    const work=async()=>{while(k<FILES.length){const f=FILES[k++];
       if(!(await c.match(f))){ try{const r=await fetch(f,{cache:'reload'});if(r.ok)await c.put(f,r)}catch(e){} }
       if(await c.match(f))n++;
-      if(n%10===0)el.textContent='שומר לעבודה בלי אינטרנט… '+n+' מתוך '+FILES.length;
-    }
+      el.textContent='שומר לעבודה בלי אינטרנט… '+n+' מתוך '+FILES.length;}};
+    await Promise.all([work(),work(),work(),work(),work(),work()]);
     if(n===FILES.length){el.textContent='מוכן לעבודה בלי אינטרנט ✓';el.className='ok'}
     else el.textContent='נשמרו '+n+' מתוך '+FILES.length+'. צריך אינטרנט כדי להשלים, ואז לפתוח שוב.';
   }catch(e){el.textContent='השמירה לעבודה בלי אינטרנט נכשלה'}
